@@ -35,6 +35,34 @@ function C:Journal()
     return table.concat(lines,"\n")
 end
 
+local shareKinds = {"Совет", "Совет снят", "Защита", "Пропуск", "Пауза"}
+function C:ShareSummary()
+    local history = self:Config().history
+    if type(history) ~= "table" then return end
+    local counts = {}
+    for _, kind in ipairs(shareKinds) do counts[kind] = 0 end
+    local total, other = 0, 0
+    for index = math.max(1, #history - 199), #history do
+        local entry = history[index]
+        if type(entry) == "table" then
+            total = total + 1
+            local kind = entry.kind
+            if type(kind) == "string" and counts[kind] then
+                counts[kind] = counts[kind] + 1
+            else
+                other = other + 1
+            end
+        end
+    end
+    if total == 0 then return end
+    local lines = {"DamageLife · Сводка боевого журнала", "Записей в журнале — " .. total}
+    for _, kind in ipairs(shareKinds) do
+        if counts[kind] > 0 then lines[#lines + 1] = kind .. " — " .. counts[kind] end
+    end
+    if other > 0 then lines[#lines + 1] = "Прочие записи — " .. other end
+    return table.concat(lines, "\n")
+end
+
 
 function C:GroupTargets(add)
     local raid=GetNumRaidMembers and GetNumRaidMembers() or 0
@@ -271,12 +299,35 @@ function C:Open()
     slider("Свой плюс (зелёный, С)",20,-289,16,80,function() return DamageLifeWorldIndicators.Config().friendlySize end,function(v) DamageLifeWorldIndicators.Config().friendlySize=v end)
     slider("Чужой плюс (оранжевый, В)",340,-289,16,80,function() return DamageLifeWorldIndicators.Config().enemySize end,function(v) DamageLifeWorldIndicators.Config().enemySize=v end)
     check("Записывать причины советов (до 200)",18,-319,function() return self:Config().diagnostics end,function(v) self:Config().diagnostics=v;self.lastRecord=nil end)
-    button("Обновить журнал",430,-318,function() self.logBox:SetText(self:Journal()) end)
     local scroll=CreateFrame("ScrollFrame","DamageLifeCombatReviewScroll",f,"UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT",18,-357);scroll:SetSize(586,214)
+    scroll:SetPoint("TOPLEFT",18,-357);scroll:SetSize(586,183)
     local edit=CreateFrame("EditBox",nil,scroll);self.logBox=edit;edit:SetMultiLine(true);edit:SetAutoFocus(false);edit:SetWidth(578);edit:SetHeight(3000);edit:SetFont(font,12,"")
-    edit:SetScript("OnEscapePressed",function(s) s:ClearFocus() end);scroll:SetScrollChild(edit);edit:SetText(self:Journal())
-    f:SetScript("OnShow",function() edit:SetText(self:Journal()) end)
+    edit:SetScript("OnEscapePressed",function(s) s:ClearFocus() end);scroll:SetScrollChild(edit)
+    local shareHint = label(f, "Скопируйте общую сводку без имён игроков.", 225, -557)
+    shareHint:SetWidth(385)
+    shareHint:SetJustifyH("LEFT")
+    local function showJournal()
+        edit:ClearFocus()
+        edit:SetText(self:Journal())
+        scroll:SetVerticalScroll(0)
+        shareHint:SetText("Скопируйте общую сводку без имён игроков.")
+    end
+    button("Обновить журнал",430,-318,showJournal)
+    button("Сводка для DLMessenger",18,-549,function()
+        local summary = self:ShareSummary()
+        edit:ClearFocus()
+        edit:SetText(summary or "В журнале пока нет записей. Включите запись советов.")
+        scroll:SetVerticalScroll(0)
+        if summary then
+            edit:SetFocus()
+            edit:HighlightText()
+            shareHint:SetText("Нажмите Ctrl+C, затем Ctrl+V в DLMessenger.")
+        else
+            shareHint:SetText("Включите запись советов, чтобы собрать сводку.")
+        end
+    end)
+    showJournal()
+    f:SetScript("OnShow",showJournal)
     f:SetScript("OnHide",function() edit:ClearFocus() end)
 end
 SLASH_DAMAGELIFECOMBATREVIEW1="/dlcombat"

@@ -4,7 +4,7 @@
 
 DamageLife помогает замечать вражеских целителей, отслеживать защитные эффекты на цели и ориентироваться на полях боя.
 
-[**Скачать DamageLife 1.4.1**](https://github.com/VegasGhoul/DamageLife-WotLK/releases/download/v1.4.1/DamageLife_1.4.1_Release.zip) · [Что изменилось](CHANGELOG.md)
+[**Скачать DamageLife 1.4.2**](https://github.com/VegasGhoul/DamageLife-WotLK/releases/download/v1.4.2/DamageLife_1.4.2_Release.zip) · [Что изменилось](CHANGELOG.md)
 
 ## Установка
 

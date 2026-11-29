@@ -9,7 +9,7 @@ local _, DL = ...
 DL = DL or {}
 
 local U = {}
-U.CURRENT_VERSION = "1.4.1"
+U.CURRENT_VERSION = "1.4.2"
 U.ADDON_NAME = "DamageLife"
 U.PREFIX = "DLifeVer"
 U.REPOSITORY = "VegasGhoul/DamageLife-WotLK"

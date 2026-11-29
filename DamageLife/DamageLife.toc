@@ -2,8 +2,8 @@
 ## Title: DamageLife - DPS Interface
 ## Notes: Метки целителей, анализ целей, боевые уведомления и таймеры БГ.
 ## Author: Vegasy
-## Version: 1.4.1
-## X-DamageLife-Build: STANDALONE 2026-11-28
+## Version: 1.4.2
+## X-DamageLife-Build: STANDALONE 2026-11-29
 ## X-DamageLife-Revision: 0
 ## OptionalDeps: Bartender4
 ## SavedVariables: DamageLifeDB, DamageLifeKeyPressSV
